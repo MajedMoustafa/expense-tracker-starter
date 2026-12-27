@@ -24,4 +24,4 @@ The whole app is one component, `src/App.jsx`, styled by `src/App.css` (`src/ind
 
 - Totals and the filtered list are derived from `transactions` on every render, not stored in state. The summary totals always cover all transactions, regardless of the active filters.
 - A transaction is `{ id, description, amount, type, category, date }`, where `type` is `"income"` or `"expense"` and `date` is a `YYYY-MM-DD` string. `amount` is meant to be positive, with the displayed sign coming from `type`, but the form doesn't enforce this.
-- `amount` is a string in both the seed data and the form's submit handler, but the total reducers use `+` on it, so they concatenate instead of adding. A fix has to cover both sources.
+- `amount` is stored as a number. Form inputs hold strings, so `handleSubmit` converts with `Number()`; keep that conversion, or the `+` in the total reducers will concatenate instead of adding.
