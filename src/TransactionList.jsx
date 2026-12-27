@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { categories } from './categories'
 
-function TransactionList({ transactions }) {
+function TransactionList({ transactions, onDelete }) {
   const [filterType, setFilterType] = useState("all");
   const [filterCategory, setFilterCategory] = useState("all");
 
@@ -12,6 +12,12 @@ function TransactionList({ transactions }) {
   if (filterCategory !== "all") {
     filteredTransactions = filteredTransactions.filter(t => t.category === filterCategory);
   }
+
+  const handleDeleteClick = (transaction) => {
+    if (window.confirm(`Delete "${transaction.description}"?`)) {
+      onDelete(transaction.id);
+    }
+  };
 
   return (
     <div className="transactions">
@@ -37,6 +43,7 @@ function TransactionList({ transactions }) {
             <th>Description</th>
             <th>Category</th>
             <th>Amount</th>
+            <td></td>
           </tr>
         </thead>
         <tbody>
@@ -47,6 +54,16 @@ function TransactionList({ transactions }) {
               <td>{t.category}</td>
               <td className={t.type === "income" ? "income-amount" : "expense-amount"}>
                 {t.type === "income" ? "+" : "-"}${t.amount}
+              </td>
+              <td>
+                <button
+                  type="button"
+                  className="delete-btn"
+                  aria-label={`Delete ${t.description}`}
+                  onClick={() => handleDeleteClick(t)}
+                >
+                  Delete
+                </button>
               </td>
             </tr>
           ))}
