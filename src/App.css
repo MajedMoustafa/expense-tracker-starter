@@ -49,6 +49,66 @@ h1 {
   font-weight: bold;
 }
 
+.spending-chart {
+  border: 1px solid #ddd;
+  padding: 16px;
+  margin-bottom: 24px;
+  background: #fff;
+}
+
+.spending-chart h2 {
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+.chart-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 20px 40px;
+}
+
+.chart-legend {
+  flex: 1;
+  min-width: 240px;
+  max-width: 340px;
+  list-style: none;
+  font-size: 14px;
+}
+
+.chart-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+}
+
+.legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.legend-name {
+  flex: 1;
+}
+
+.legend-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend-percent {
+  width: 40px;
+  color: #666;
+}
+
+.chart-empty {
+  font-size: 14px;
+  color: #666;
+}
+
 .add-transaction {
   border: 1px solid #ddd;
   padding: 16px;
