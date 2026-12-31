@@ -14,9 +14,12 @@ npm run dev      # dev server at http://localhost:5173
 npm run build    # production build to dist/
 npm run preview  # serve the production build
 npm run lint     # ESLint over the whole repo
+npm test         # run all tests once
 ```
 
-No test framework is set up.
+Tests use Vitest with Testing Library in jsdom and live next to the code (`src/App.test.jsx`). Run one with `npx vitest run -t "part of the test name"`.
+
+`/deploy` (`.claude/skills/deploy`) runs the tests and the production build, then pushes the current commit to the `staging` branch.
 
 ## Architecture
 
