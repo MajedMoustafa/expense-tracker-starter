@@ -1,13 +1,13 @@
 :root {
-  --page: #eef3f3;
-  --surface: #ffffff;
-  --ink: #0f3a42;
-  --ink-soft: #48666c;
-  --line: #d5dfe0;
-  --control: #7b9499;
-  --rose: #f6dadd;
-  --crimson: #b3264a;
-  --income: #0b6e55;
+  --page: #ffffff;
+  --ink: #12302a;
+  --ink-soft: #4d655f;
+  --line: #dde6e3;
+  --control: #7a918b;
+  --left: #bfe8c9;
+  --income: #0b6e4f;
+  --danger: #a32f12;
+  --danger-soft: #ffe5dc;
 
   color-scheme: light;
   accent-color: var(--ink);
@@ -20,8 +20,8 @@
 }
 
 body {
-  font-family: "Mona Sans Variable", system-ui, sans-serif;
-  line-height: 1.5;
+  font-family: "Familjen Grotesk Variable", system-ui, sans-serif;
+  line-height: 1.45;
   background-color: var(--page);
   color: var(--ink);
 }
@@ -34,6 +34,6 @@ select {
 }
 
 :focus-visible {
-  outline: 3px solid var(--crimson);
+  outline: 3px solid #2f6fed;
   outline-offset: 2px;
 }

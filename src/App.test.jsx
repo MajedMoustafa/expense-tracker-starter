@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import App from './App'
 
-const total = (title) =>
-  screen.getByText(title, { selector: 'dt' }).nextSibling.textContent;
+const headline = () => document.querySelector('.split-headline').textContent;
+const detail = () => document.querySelector('.split-detail').textContent;
 
 const rows = () => within(screen.getByRole('table')).getAllByRole('row').slice(1);
 
-const legend = () =>
+const spending = () =>
   screen.queryAllByRole('listitem').map(li => [...li.children].slice(1).map(el => el.textContent));
 
 const addTransaction = ({ description, amount, type, category }) => {
@@ -15,7 +15,7 @@ const addTransaction = ({ description, amount, type, category }) => {
   fireEvent.change(screen.getByLabelText('Amount'), { target: { value: amount } });
   fireEvent.change(screen.getByLabelText('Type'), { target: { value: type } });
   fireEvent.change(screen.getByLabelText('Category'), { target: { value: category } });
-  fireEvent.click(screen.getByRole('button', { name: 'Add transaction' }));
+  fireEvent.click(screen.getByRole('button', { name: `Add ${type}` }));
 };
 
 beforeEach(() => {
@@ -27,19 +27,47 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('summary', () => {
-  it('adds up income, expenses and balance', () => {
-    expect(total('Income')).toBe('$5,800');
-    expect(total('Expenses')).toBe('$1,570');
-    expect(total('Balance')).toBe('$4,230');
-    expect(screen.getByText("You've spent 27% of your income.")).toBeTruthy();
+describe('income split', () => {
+  it('says how much income is left and spent', () => {
+    expect(headline()).toBe('$4,230 of your $5,800 income is left');
+    expect(detail()).toBe("You've spent $1,570, or 27% of it.");
   });
 
-  it('says how far spending is over income', () => {
+  it('says how far spending is over income and marks where income ends', () => {
     addTransaction({ description: 'Car', amount: '5000', type: 'expense', category: 'other' });
 
-    expect(total('Balance')).toBe('-$770');
-    expect(screen.getByText("You've spent $770 more than your income.")).toBeTruthy();
+    expect(headline()).toBe("You're $770 over your $5,800 income");
+    expect(screen.getByText('Income ends here')).toBeTruthy();
+    expect(document.querySelector('.split-left')).toBeNull();
+  });
+
+  it('works without income, and without any transactions', () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Salary' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Freelance Work' }));
+    expect(headline()).toBe("You've spent $1,570");
+    expect(spending()[0]).toEqual(['food', '$215']);
+
+    screen.getAllByRole('button', { name: /^Delete/ }).forEach(button => fireEvent.click(button));
+    expect(headline()).toBe('Nothing to split yet');
+    expect(screen.getByText('Add your first transaction to start tracking.')).toBeTruthy();
+  });
+
+  it('lists each spending category with its share of income', () => {
+    expect(spending()).toEqual([
+      ['food', '$215', '4% of income'],
+      ['housing', '$1,200', '21% of income'],
+      ['utilities', '$95', '2% of income'],
+      ['transport', '$45', '1% of income'],
+      ['entertainment', '$15', '<1% of income'],
+    ]);
+  });
+
+  it('does not count income as spending', () => {
+    addTransaction({ description: 'Bonus', amount: '200', type: 'income', category: 'food' });
+
+    expect(headline()).toBe('$4,430 of your $6,000 income is left');
+    expect(spending()[0]).toEqual(['food', '$215', '4% of income']);
   });
 });
 
@@ -48,8 +76,8 @@ describe('adding a transaction', () => {
     addTransaction({ description: 'Coffee', amount: '30', type: 'expense', category: 'food' });
 
     expect(rows()).toHaveLength(9);
-    expect(total('Expenses')).toBe('$1,600');
-    expect(total('Balance')).toBe('$4,200');
+    expect(detail()).toContain("You've spent $1,600,");
+    expect(headline()).toContain('$4,200 of your');
     expect(screen.getByLabelText('Description').value).toBe('');
     expect(screen.getByLabelText('Amount').value).toBe('');
   });
@@ -58,8 +86,8 @@ describe('adding a transaction', () => {
     addTransaction({ description: 'Lunch', amount: '12.50', type: 'expense', category: 'food' });
 
     expect(rows()[8].textContent).toContain('-$12.50');
-    expect(total('Expenses')).toBe('$1,582.50');
-    expect(total('Balance')).toBe('$4,217.50');
+    expect(detail()).toContain("You've spent $1,582.50,");
+    expect(headline()).toContain('$4,217.50 of your');
   });
 
   it.each(['-20', '0', '1.005'])('rejects an amount of %s', (amount) => {
@@ -77,7 +105,7 @@ describe('adding a transaction', () => {
   });
 
   it('ignores an empty form', () => {
-    fireEvent.click(screen.getByRole('button', { name: 'Add transaction' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add expense' }));
 
     expect(rows()).toHaveLength(8);
   });
@@ -90,7 +118,7 @@ describe('deleting a transaction', () => {
 
     expect(rows()).toHaveLength(7);
     expect(screen.queryByText('Rent')).toBeNull();
-    expect(total('Expenses')).toBe('$370');
+    expect(detail()).toContain("You've spent $370,");
   });
 
   it('keeps it when the confirmation is cancelled', () => {
@@ -98,7 +126,7 @@ describe('deleting a transaction', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Delete Rent' }));
 
     expect(rows()).toHaveLength(8);
-    expect(total('Expenses')).toBe('$1,570');
+    expect(detail()).toContain("You've spent $1,570,");
   });
 });
 
@@ -108,7 +136,7 @@ describe('filters', () => {
     fireEvent.change(screen.getByDisplayValue('All categories'), { target: { value: 'food' } });
 
     expect(rows().map(row => row.querySelector('.transaction-name').textContent)).toEqual(['Groceries', 'Dinner Out']);
-    expect(total('Expenses')).toBe('$1,570');
+    expect(detail()).toContain("You've spent $1,570,");
   });
 });
 
@@ -121,24 +149,5 @@ describe('transaction list', () => {
     fireEvent.change(screen.getByLabelText('Filter by category'), { target: { value: 'other' } });
 
     expect(screen.getByText('No transactions match these filters.')).toBeTruthy();
-  });
-});
-
-describe('spending chart', () => {
-  it('lists each category with its amount and share', () => {
-    expect(legend()).toEqual([
-      ['food', '$215', '14%'],
-      ['housing', '$1,200', '76%'],
-      ['utilities', '$95', '6%'],
-      ['transport', '$45', '3%'],
-      ['entertainment', '$15', '1%'],
-    ]);
-  });
-
-  it('does not count income', () => {
-    const before = legend();
-    addTransaction({ description: 'Bonus', amount: '999', type: 'income', category: 'food' });
-
-    expect(legend()).toEqual(before);
   });
 });

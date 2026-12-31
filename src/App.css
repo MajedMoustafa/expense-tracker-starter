@@ -1,18 +1,17 @@
 .app {
-  max-width: 1080px;
+  max-width: 1040px;
   margin: 0 auto;
   padding: 28px 24px 72px;
 }
 
 h1 {
-  margin-bottom: 20px;
+  margin-bottom: 36px;
   font-size: 1.125rem;
   font-weight: 700;
-  font-stretch: 112%;
 }
 
 h2 {
-  font-size: 1.25rem;
+  font-size: 1.375rem;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -21,117 +20,146 @@ h2 {
   flex: none;
   width: 10px;
   height: 10px;
-  border-radius: 50%;
+  border-radius: 3px;
 }
 
-/* Summary: a banknote whose line pattern is a gauge of income left */
+/* Income split: one bar is the whole income, cut into what's left and spent */
 
-.note {
-  position: relative;
-  overflow: hidden;
-  margin-bottom: 48px;
-  border-radius: 6px;
-  background: var(--rose);
+.split {
+  margin-bottom: 56px;
 }
 
-.note-top {
-  position: relative;
-  overflow: hidden;
-  padding: 32px 36px 28px;
-}
-
-.note-rosette {
-  position: absolute;
-  top: -70px;
-  right: -40px;
-  width: 440px;
-  fill: none;
-  stroke: var(--crimson);
-  stroke-width: 0.8;
-  opacity: 0.5;
-}
-
-.note-figures {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 40px;
-}
-
-.note-figures dt {
-  font-weight: 500;
-}
-
-.note-figures dd {
-  font-size: 1.5rem;
-  font-weight: 650;
-  line-height: 1.2;
-}
-
-.note-balance {
-  flex-basis: 100%;
-}
-
-.note-balance dd {
-  font-size: clamp(3rem, 11vw, 6.5rem);
-  font-weight: 850;
-  font-stretch: 125%;
+.split-headline {
+  max-width: 20ch;
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  font-weight: 700;
   line-height: 1.05;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
-.note-gauge {
+.split-detail {
+  margin-top: 10px;
+  color: var(--ink-soft);
+  font-size: 1.125rem;
+}
+
+.split-chart {
   position: relative;
-  height: 56px;
+  margin-top: 28px;
 }
 
-.note-band {
+.split-bar {
+  display: flex;
+  gap: 3px;
+  height: 220px;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.split-bar:empty {
+  border: 2px dashed var(--control);
+}
+
+.split-block {
+  container-type: inline-size;
+  flex: 0 1 0;
+  min-width: 5px;
+  overflow: hidden;
+  transition: flex-grow 500ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 150ms;
+}
+
+.split-block.is-dimmed {
+  opacity: 0.3;
+}
+
+.split-left {
+  background: var(--left);
+}
+
+/* Blocks too narrow for their label leave it to the list below. */
+.split-label {
+  display: none;
+  padding: 14px 16px;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+  text-transform: capitalize;
+}
+
+.split-label b {
+  display: block;
+  font-weight: 700;
+}
+
+@container (min-width: 110px) {
+  .split-label {
+    display: block;
+  }
+}
+
+.split-limit {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: var(--crimson);
-  stroke-width: 0.8;
-  opacity: 0.4;
+  top: -34px;
+  bottom: -8px;
+  border-left: 3px solid var(--ink);
 }
 
-.note-left {
+.split-limit span {
   position: absolute;
-  inset: 0;
-  background: var(--rose);
-  transition: clip-path 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  left: 8px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
-.note-left .note-band {
-  stroke: var(--ink);
-  stroke-width: 1.4;
-  opacity: 1;
+.split-limit .is-before {
+  right: 11px;
+  left: auto;
 }
 
-.note-status {
-  padding: 14px 36px 20px;
-  font-weight: 500;
+.split-chart:has(.split-limit) {
+  margin-top: 60px;
 }
 
-/* Page layout */
-
-.columns {
+.split-list {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  grid-template-rows: auto 1fr;
-  gap: 48px 56px;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 18px 24px;
+  margin-top: 22px;
+  list-style: none;
 }
 
-.spending-chart {
+.split-list li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 9px;
+}
+
+.split-list li > :nth-child(n + 3) {
   grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: start;
-  position: sticky;
-  top: 24px;
+}
+
+.split-category {
+  text-transform: capitalize;
+}
+
+.split-amount {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.split-share {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
 }
 
 /* Form controls */
+
+.add-transaction {
+  margin-bottom: 56px;
+}
 
 .add-transaction h2 {
   margin-bottom: 16px;
@@ -139,19 +167,16 @@ h2 {
 
 .add-transaction form {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 12px;
 }
 
 .field {
   display: grid;
   gap: 6px;
-  font-size: 0.875rem;
-  font-weight: 550;
-}
-
-.field-wide {
-  grid-column: 1 / -1;
+  font-size: 0.9375rem;
+  font-weight: 500;
 }
 
 .field input,
@@ -163,7 +188,7 @@ h2 {
   padding: 0 12px;
   border: 1px solid var(--control);
   border-radius: 8px;
-  background-color: var(--surface);
+  background-color: var(--page);
   font-size: 1rem;
   font-weight: 400;
 }
@@ -172,7 +197,7 @@ h2 {
 .filters select {
   appearance: none;
   padding-right: 34px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%230f3a42' stroke-width='1.6'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%2312302a' stroke-width='1.6'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
   background-position: right 12px center;
   background-repeat: no-repeat;
   background-size: 12px;
@@ -180,64 +205,19 @@ h2 {
 }
 
 .add-transaction button {
-  justify-self: start;
-  grid-column: 1 / -1;
   height: 44px;
-  padding: 0 22px;
+  padding: 0 20px;
   border: none;
   border-radius: 8px;
   background: var(--ink);
   color: #fff;
-  font-weight: 600;
+  font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .add-transaction button:hover {
-  background: #1b5561;
-}
-
-/* Spending chart */
-
-.spending-chart h2 {
-  margin-bottom: 20px;
-}
-
-.chart-body {
-  display: grid;
-  justify-items: center;
-  gap: 24px;
-}
-
-.chart-legend {
-  width: 100%;
-  list-style: none;
-}
-
-.chart-legend li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 0;
-}
-
-.legend-name {
-  flex: 1;
-  text-transform: capitalize;
-}
-
-.legend-value {
-  font-weight: 600;
-  text-align: right;
-}
-
-.legend-percent {
-  width: 44px;
-  color: var(--ink-soft);
-  font-weight: 400;
-}
-
-.chart-empty {
-  color: var(--ink-soft);
+  background: #245047;
 }
 
 /* Transactions */
@@ -270,8 +250,6 @@ h2 {
 .transactions table {
   width: 100%;
   border-collapse: collapse;
-  background: var(--surface);
-  border-radius: 12px;
 }
 
 .transactions th,
@@ -281,12 +259,12 @@ h2 {
 }
 
 .transactions tr > :first-child {
-  padding-left: 20px;
+  padding-left: 0;
 }
 
 .transactions tr > :last-child {
   width: 1px;
-  padding-right: 12px;
+  padding-right: 0;
 }
 
 .transactions th {
@@ -301,7 +279,7 @@ h2 {
 
 .transaction-name {
   display: block;
-  font-weight: 600;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
@@ -325,7 +303,7 @@ h2 {
 }
 
 .transactions td.amount {
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .transactions td.amount-income {
@@ -334,8 +312,7 @@ h2 {
 
 .transactions-empty {
   padding: 40px 20px;
-  border-radius: 12px;
-  background: var(--surface);
+  border-top: 1px solid var(--line);
   color: var(--ink-soft);
   text-align: center;
 }
@@ -362,21 +339,19 @@ h2 {
 }
 
 .delete-btn:hover {
-  background: var(--rose);
-  color: var(--crimson);
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
-@media (max-width: 860px) {
-  .columns {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    gap: 40px;
+@media (max-width: 760px) {
+  .add-transaction form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .spending-chart {
-    position: static;
-    grid-column: auto;
-    grid-row: auto;
+  .field-description,
+  .field-amount,
+  .add-transaction button {
+    grid-column: 1 / -1;
   }
 }
 
@@ -385,34 +360,22 @@ h2 {
     padding: 20px 16px 56px;
   }
 
-  .note {
-    margin-bottom: 36px;
+  h1 {
+    margin-bottom: 24px;
   }
 
-  .note-top {
-    padding: 24px 20px 20px;
+  .split,
+  .add-transaction {
+    margin-bottom: 44px;
   }
 
-  .note-status {
-    padding: 12px 20px 16px;
+  .split-bar {
+    height: 160px;
   }
 
-  .note-rosette {
-    top: -30px;
-    right: -120px;
-    width: 250px;
-  }
-
-  .add-transaction form {
+  .split-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .field:nth-of-type(2) {
-    grid-column: 1 / -1;
-  }
-
-  .add-transaction button {
-    justify-self: stretch;
+    gap: 16px;
   }
 
   .filters {
@@ -428,14 +391,6 @@ h2 {
     padding: 12px 4px;
   }
 
-  .transactions tr > :first-child {
-    padding-left: 14px;
-  }
-
-  .transactions tr > :last-child {
-    padding-right: 4px;
-  }
-
   .transactions .date {
     font-size: 0.875rem;
     white-space: normal;
@@ -443,7 +398,7 @@ h2 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .note-left {
+  .split-block {
     transition: none;
   }
 }

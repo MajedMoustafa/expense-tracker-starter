@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import SpendingChart from './SpendingChart'
-import Summary from './Summary'
+import IncomeSplit from './IncomeSplit'
 import TransactionForm from './TransactionForm'
 import TransactionList from './TransactionList'
 import './App.css'
@@ -29,12 +28,9 @@ function App() {
     <main className="app">
       <h1>Finance Tracker</h1>
 
-      <Summary transactions={transactions} />
-      <div className="columns">
-        <TransactionForm onAdd={handleAdd} />
-        <SpendingChart transactions={transactions} />
-        <TransactionList transactions={transactions} onDelete={handleDelete} />
-      </div>
+      <IncomeSplit transactions={transactions} />
+      <TransactionForm onAdd={handleAdd} />
+      <TransactionList transactions={transactions} onDelete={handleDelete} />
     </main>
   );
 }

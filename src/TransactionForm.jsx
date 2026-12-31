@@ -30,7 +30,7 @@ function TransactionForm({ onAdd }) {
     <section className="add-transaction">
       <h2>Add a transaction</h2>
       <form onSubmit={handleSubmit}>
-        <label className="field field-wide">
+        <label className="field field-description">
           Description
           <input
             type="text"
@@ -38,7 +38,7 @@ function TransactionForm({ onAdd }) {
             onChange={(e) => setDescription(e.target.value)}
           />
         </label>
-        <label className="field">
+        <label className="field field-amount">
           Amount
           <input
             type="number"
@@ -64,7 +64,7 @@ function TransactionForm({ onAdd }) {
             ))}
           </select>
         </label>
-        <button type="submit">Add transaction</button>
+        <button type="submit">Add {type}</button>
       </form>
     </section>
   );

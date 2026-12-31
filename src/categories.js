@@ -1,14 +1,14 @@
 export const categories = ["food", "housing", "utilities", "transport", "entertainment", "salary", "other"];
 
 // Tied to the category, so a color never changes meaning as data changes.
-// The order (matching the list above) keeps neighboring chart slices
-// distinguishable for color-blind users.
+// The order (matching the list above) keeps neighboring blocks distinguishable
+// for color-blind users, and all of them are light enough for dark labels.
 export const categoryColors = {
-  food: "#257de0",
-  housing: "#f47230",
-  utilities: "#00b894",
-  transport: "#f2a600",
-  entertainment: "#ee7fac",
-  salary: "#008a17",
-  other: "#6a4ce2",
+  food: "#5b9bff",
+  housing: "#ff7a50",
+  utilities: "#1bb093",
+  transport: "#e8ab10",
+  entertainment: "#ee8cc4",
+  salary: "#5aa843",
+  other: "#a58ff7",
 };
