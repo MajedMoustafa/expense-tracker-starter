@@ -1,3 +1,18 @@
+:root {
+  --page: #eef3f3;
+  --surface: #ffffff;
+  --ink: #0f3a42;
+  --ink-soft: #48666c;
+  --line: #d5dfe0;
+  --control: #7b9499;
+  --rose: #f6dadd;
+  --crimson: #b3264a;
+  --income: #0b6e55;
+
+  color-scheme: light;
+  accent-color: var(--ink);
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -5,7 +20,20 @@
 }
 
 body {
-  font-family: Arial, sans-serif;
-  background-color: #ffffff;
-  color: #333;
+  font-family: "Mona Sans Variable", system-ui, sans-serif;
+  line-height: 1.5;
+  background-color: var(--page);
+  color: var(--ink);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--crimson);
+  outline-offset: 2px;
 }

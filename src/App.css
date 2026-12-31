@@ -1,208 +1,449 @@
 .app {
-  max-width: 800px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 28px 24px 72px;
 }
 
 h1 {
-  margin-bottom: 4px;
-}
-
-.subtitle {
   margin-bottom: 20px;
-  color: #666;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-stretch: 112%;
 }
 
-.summary {
+h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* Summary: a banknote whose line pattern is a gauge of income left */
+
+.note {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 48px;
+  border-radius: 6px;
+  background: var(--rose);
+}
+
+.note-top {
+  position: relative;
+  overflow: hidden;
+  padding: 32px 36px 28px;
+}
+
+.note-rosette {
+  position: absolute;
+  top: -70px;
+  right: -40px;
+  width: 440px;
+  fill: none;
+  stroke: var(--crimson);
+  stroke-width: 0.8;
+  opacity: 0.5;
+}
+
+.note-figures {
+  position: relative;
   display: flex;
-  gap: 12px;
-  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px 40px;
 }
 
-.summary-card {
-  flex: 1;
-  border: 1px solid #ddd;
-  padding: 14px;
-  background: #fff;
+.note-figures dt {
+  font-weight: 500;
 }
 
-.summary-card h3 {
-  font-size: 13px;
-  color: #888;
-  margin-bottom: 4px;
+.note-figures dd {
+  font-size: 1.5rem;
+  font-weight: 650;
+  line-height: 1.2;
 }
 
-.income-amount {
-  color: green;
-  font-size: 20px;
-  font-weight: bold;
+.note-balance {
+  flex-basis: 100%;
 }
 
-.expense-amount {
-  color: red;
-  font-size: 20px;
-  font-weight: bold;
+.note-balance dd {
+  font-size: clamp(3rem, 11vw, 6.5rem);
+  font-weight: 850;
+  font-stretch: 125%;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
 }
 
-.balance-amount {
-  font-size: 20px;
-  font-weight: bold;
+.note-gauge {
+  position: relative;
+  height: 56px;
+}
+
+.note-band {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--crimson);
+  stroke-width: 0.8;
+  opacity: 0.4;
+}
+
+.note-left {
+  position: absolute;
+  inset: 0;
+  background: var(--rose);
+  transition: clip-path 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.note-left .note-band {
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  opacity: 1;
+}
+
+.note-status {
+  padding: 14px 36px 20px;
+  font-weight: 500;
+}
+
+/* Page layout */
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  grid-template-rows: auto 1fr;
+  gap: 48px 56px;
 }
 
 .spending-chart {
-  border: 1px solid #ddd;
-  padding: 16px;
-  margin-bottom: 24px;
-  background: #fff;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: start;
+  position: sticky;
+  top: 24px;
 }
 
+/* Form controls */
+
+.add-transaction h2 {
+  margin-bottom: 16px;
+}
+
+.add-transaction form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+
+.field-wide {
+  grid-column: 1 / -1;
+}
+
+.field input,
+.field select,
+.filters select {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  background-color: var(--surface);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.field select,
+.filters select {
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%230f3a42' stroke-width='1.6'%3E%3Cpath d='m2.5 4.5 3.5 3.5 3.5-3.5'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  background-size: 12px;
+  text-transform: capitalize;
+}
+
+.add-transaction button {
+  justify-self: start;
+  grid-column: 1 / -1;
+  height: 44px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.add-transaction button:hover {
+  background: #1b5561;
+}
+
+/* Spending chart */
+
 .spending-chart h2 {
-  font-size: 16px;
-  margin-bottom: 12px;
+  margin-bottom: 20px;
 }
 
 .chart-body {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 20px 40px;
+  display: grid;
+  justify-items: center;
+  gap: 24px;
 }
 
 .chart-legend {
-  flex: 1;
-  min-width: 240px;
-  max-width: 340px;
+  width: 100%;
   list-style: none;
-  font-size: 14px;
 }
 
 .chart-legend li {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 0;
-}
-
-.legend-swatch {
-  width: 12px;
-  height: 12px;
-  border-radius: 2px;
+  gap: 10px;
+  padding: 7px 0;
 }
 
 .legend-name {
   flex: 1;
+  text-transform: capitalize;
 }
 
 .legend-value {
+  font-weight: 600;
   text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 
 .legend-percent {
-  width: 40px;
-  color: #666;
+  width: 44px;
+  color: var(--ink-soft);
+  font-weight: 400;
 }
 
 .chart-empty {
-  font-size: 14px;
-  color: #666;
+  color: var(--ink-soft);
 }
 
-.add-transaction {
-  border: 1px solid #ddd;
-  padding: 16px;
-  margin-bottom: 24px;
-  background: #fff;
-}
-
-.add-transaction h2 {
-  font-size: 16px;
-  margin-bottom: 12px;
-}
-
-form {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-form input,
-form select {
-  padding: 8px;
-  border: 1px solid #ccc;
-  font-size: 14px;
-}
-
-form input[type="text"] {
-  flex: 2;
-}
-
-form input[type="number"] {
-  flex: 1;
-}
-
-form select {
-  flex: 1;
-}
-
-form button {
-  padding: 8px 20px;
-  background: #333;
-  color: #fff;
-  border: none;
-  cursor: pointer;
-  font-size: 14px;
-}
+/* Transactions */
 
 .transactions {
-  margin-bottom: 24px;
+  min-width: 0;
 }
 
-.transactions h2 {
-  font-size: 16px;
-  margin-bottom: 12px;
+.transactions-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .filters {
   display: flex;
   gap: 8px;
-  margin-bottom: 12px;
 }
 
 .filters select {
-  padding: 6px;
-  border: 1px solid #ccc;
-  font-size: 13px;
+  width: auto;
+  height: 38px;
+  font-size: 0.875rem;
+  text-transform: none;
 }
 
-table {
+.transactions table {
   width: 100%;
   border-collapse: collapse;
+  background: var(--surface);
+  border-radius: 12px;
 }
 
-thead {
-  background: #f5f5f5;
-}
-
-th, td {
-  padding: 10px;
+.transactions th,
+.transactions td {
+  padding: 12px 8px;
   text-align: left;
-  border-bottom: 1px solid #ddd;
-  font-size: 14px;
 }
 
-th {
-  font-size: 12px;
-  color: #888;
-  text-transform: uppercase;
+.transactions tr > :first-child {
+  padding-left: 20px;
+}
+
+.transactions tr > :last-child {
+  width: 1px;
+  padding-right: 12px;
+}
+
+.transactions th {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.transactions tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.transaction-name {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.transaction-category {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  text-transform: capitalize;
+}
+
+.transactions .date {
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.transactions .amount {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.transactions td.amount {
+  font-weight: 650;
+}
+
+.transactions td.amount-income {
+  color: var(--income);
+}
+
+.transactions-empty {
+  padding: 40px 20px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  text-align: center;
 }
 
 .delete-btn {
-  padding: 4px 10px;
-  background: #eee;
-  border: 1px solid #ccc;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-soft);
   cursor: pointer;
-  font-size: 12px;
-  color: #333;
+}
+
+.delete-btn svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.delete-btn:hover {
+  background: var(--rose);
+  color: var(--crimson);
+}
+
+@media (max-width: 860px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 40px;
+  }
+
+  .spending-chart {
+    position: static;
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .app {
+    padding: 20px 16px 56px;
+  }
+
+  .note {
+    margin-bottom: 36px;
+  }
+
+  .note-top {
+    padding: 24px 20px 20px;
+  }
+
+  .note-status {
+    padding: 12px 20px 16px;
+  }
+
+  .note-rosette {
+    top: -30px;
+    right: -120px;
+    width: 250px;
+  }
+
+  .add-transaction form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .field:nth-of-type(2) {
+    grid-column: 1 / -1;
+  }
+
+  .add-transaction button {
+    justify-self: stretch;
+  }
+
+  .filters {
+    flex-basis: 100%;
+  }
+
+  .filters select {
+    flex: 1;
+  }
+
+  .transactions th,
+  .transactions td {
+    padding: 12px 4px;
+  }
+
+  .transactions tr > :first-child {
+    padding-left: 14px;
+  }
+
+  .transactions tr > :last-child {
+    padding-right: 4px;
+  }
+
+  .transactions .date {
+    font-size: 0.875rem;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note-left {
+    transition: none;
+  }
 }

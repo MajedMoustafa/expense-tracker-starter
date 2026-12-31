@@ -1,18 +1,6 @@
 import { Pie, PieChart, Tooltip } from 'recharts'
-import { categories } from './categories'
-
-// Tied to the category, so a color never changes meaning as data changes.
-// The order (matching categories.js) keeps neighboring slices distinguishable
-// for color-blind users.
-const categoryColors = {
-  food: "#257de0",
-  housing: "#f47230",
-  utilities: "#00b894",
-  transport: "#f2a600",
-  entertainment: "#ee7fac",
-  salary: "#008a17",
-  other: "#6a4ce2",
-};
+import { categories, categoryColors } from './categories'
+import { formatCurrency } from './format'
 
 function SpendingChart({ transactions }) {
   const expenses = transactions.filter(t => t.type === "expense");
@@ -35,10 +23,10 @@ function SpendingChart({ transactions }) {
   };
 
   return (
-    <div className="spending-chart">
-      <h2>Spending by Category</h2>
+    <section className="spending-chart">
+      <h2>Spending by category</h2>
       {data.length === 0 ? (
-        <p className="chart-empty">No expenses yet.</p>
+        <p className="chart-empty">Add an expense to see where your money goes.</p>
       ) : (
         <div className="chart-body">
           <PieChart
@@ -53,28 +41,30 @@ function SpendingChart({ transactions }) {
               outerRadius="100%"
               startAngle={90}
               endAngle={-270}
-              stroke={data.length > 1 ? "#fff" : "none"}
+              stroke={data.length > 1 ? "var(--page)" : "none"}
               strokeWidth={2}
               isAnimationActive={false}
             />
             <Tooltip
-              formatter={(value) => `$${value} (${formatPercent(value)})`}
-              itemStyle={{ color: "#333" }}
+              formatter={(value) => `${formatCurrency(value)} (${formatPercent(value)})`}
+              separator=" "
+              contentStyle={{ border: "none", borderRadius: 6, padding: "6px 12px", background: "var(--ink)" }}
+              itemStyle={{ color: "#fff", textTransform: "capitalize" }}
             />
           </PieChart>
           <ul className="chart-legend">
             {data.map(d => (
               <li key={d.category}>
-                <span className="legend-swatch" style={{ background: d.fill }} />
+                <span className="swatch" style={{ background: d.fill }} />
                 <span className="legend-name">{d.category}</span>
-                <span className="legend-value">${d.total}</span>
+                <span className="legend-value">{formatCurrency(d.total)}</span>
                 <span className="legend-value legend-percent">{formatPercent(d.total)}</span>
               </li>
             ))}
           </ul>
         </div>
       )}
-    </div>
+    </section>
   );
 }
 
