@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { categories, categoryColors } from './categories'
 import { formatCurrency, formatDate } from './format'
 
 function TransactionList({ transactions, onDelete }) {
   const [filterType, setFilterType] = useState("all");
   const [filterCategory, setFilterCategory] = useState("all");
+  const headingRef = useRef(null);
 
   let filteredTransactions = transactions;
   if (filterType !== "all") {
@@ -14,16 +15,19 @@ function TransactionList({ transactions, onDelete }) {
     filteredTransactions = filteredTransactions.filter(t => t.category === filterCategory);
   }
 
-  const handleDeleteClick = (transaction) => {
-    if (window.confirm(`Delete "${transaction.description}"?`)) {
-      onDelete(transaction.id);
-    }
+  const handleDeleteClick = (transaction, row) => {
+    if (!window.confirm(`Delete "${transaction.description}"?`)) return;
+
+    // The focused button disappears with its row, so keep keyboard users in place.
+    const neighbor = row.nextElementSibling ?? row.previousElementSibling;
+    (neighbor?.querySelector("button") ?? headingRef.current).focus();
+    onDelete(transaction.id);
   };
 
   return (
     <section className="transactions">
       <div className="transactions-header">
-        <h2>Transactions</h2>
+        <h2 ref={headingRef} tabIndex={-1}>Transactions</h2>
         <div className="filters">
           <select aria-label="Filter by type" value={filterType} onChange={(e) => setFilterType(e.target.value)}>
             <option value="all">All types</option>
@@ -69,13 +73,13 @@ function TransactionList({ transactions, onDelete }) {
                 <td className={t.type === "income" ? "amount amount-income" : "amount"}>
                   {t.type === "income" ? "+" : "-"}{formatCurrency(t.amount)}
                 </td>
-                <td className="actions">
+                <td>
                   <button
                     type="button"
                     className="delete-btn"
                     aria-label={`Delete ${t.description}`}
                     title="Delete"
-                    onClick={() => handleDeleteClick(t)}
+                    onClick={(e) => handleDeleteClick(t, e.currentTarget.closest("tr"))}
                   >
                     <svg viewBox="0 0 20 20" aria-hidden="true">
                       <path d="M3.5 5.5h13M8 5.5v-2h4v2M5.5 5.5l.7 11h7.6l.7-11M8.5 8.5v5M11.5 8.5v5" />

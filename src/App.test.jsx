@@ -24,6 +24,8 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
@@ -51,6 +53,22 @@ describe('income split', () => {
     screen.getAllByRole('button', { name: /^Delete/ }).forEach(button => fireEvent.click(button));
     expect(headline()).toBe('Nothing to split yet');
     expect(screen.getByText('Add your first transaction to start tracking.')).toBeTruthy();
+  });
+
+  it('does not say 100% while some income is left', () => {
+    addTransaction({ description: 'Car', amount: '4220', type: 'expense', category: 'other' });
+
+    expect(headline()).toBe('$10 of your $5,800 income is left');
+    expect(detail()).toBe("You've spent $5,790, or >99% of it.");
+  });
+
+  it('stops highlighting a category once it is gone', () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    fireEvent.mouseEnter(screen.getAllByRole('listitem')[2]);
+    expect(document.querySelectorAll('.is-dimmed')).toHaveLength(5);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Electric Bill' }));
+    expect(document.querySelectorAll('.is-dimmed')).toHaveLength(0);
   });
 
   it('lists each spending category with its share of income', () => {
@@ -104,6 +122,38 @@ describe('adding a transaction', () => {
     expect(rows()).toHaveLength(8);
   });
 
+  it.each([
+    ['Africa/Cairo', '2027-01-01T22:30:00Z', 'Jan 2, 2027'],
+    ['America/Los_Angeles', '2027-01-02T02:30:00Z', 'Jan 1, 2027'],
+  ])('uses the local date in %s', (zone, now, expected) => {
+    vi.stubEnv('TZ', zone);
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(now) });
+    addTransaction({ description: 'Coffee', amount: '3', type: 'expense', category: 'food' });
+
+    expect(rows()[8].textContent).toContain(expected);
+  });
+
+  it('trims the description and rejects one made only of spaces', () => {
+    addTransaction({ description: '   ', amount: '3', type: 'expense', category: 'food' });
+    expect(rows()).toHaveLength(8);
+    fireEvent.submit(screen.getByLabelText('Amount').form);
+    expect(rows()).toHaveLength(8);
+
+    addTransaction({ description: ' Coffee ', amount: '3', type: 'expense', category: 'food' });
+    expect(rows()[8].querySelector('.transaction-name').textContent).toBe('Coffee');
+  });
+
+  it('gives transactions added at the same moment their own ids', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    addTransaction({ description: 'One', amount: '3', type: 'expense', category: 'food' });
+    addTransaction({ description: 'Two', amount: '3', type: 'expense', category: 'food' });
+    fireEvent.click(screen.getByRole('button', { name: 'Delete One' }));
+
+    expect(rows()).toHaveLength(9);
+    expect(screen.getByText('Two')).toBeTruthy();
+  });
+
   it('ignores an empty form', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add expense' }));
 
@@ -119,6 +169,19 @@ describe('deleting a transaction', () => {
     expect(rows()).toHaveLength(7);
     expect(screen.queryByText('Rent')).toBeNull();
     expect(detail()).toContain("You've spent $370,");
+  });
+
+  it('moves focus to a neighboring row, then to the heading when none are left', () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const remove = name => fireEvent.click(screen.getByRole('button', { name: `Delete ${name}` }));
+
+    remove('Rent');
+    expect(document.activeElement.getAttribute('aria-label')).toBe('Delete Groceries');
+    remove('Netflix');
+    expect(document.activeElement.getAttribute('aria-label')).toBe('Delete Gas');
+
+    screen.getAllByRole('button', { name: /^Delete/ }).forEach(button => fireEvent.click(button));
+    expect(document.activeElement.textContent).toBe('Transactions');
   });
 
   it('keeps it when the confirmation is cancelled', () => {

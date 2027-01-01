@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { categories } from './categories'
+import { toDateString } from './format'
 
 function TransactionForm({ onAdd }) {
   const [description, setDescription] = useState("");
@@ -9,15 +10,15 @@ function TransactionForm({ onAdd }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!description || !(Number(amount) > 0)) return;
+    const name = description.trim();
+    if (!name || !(Number(amount) > 0)) return;
 
     onAdd({
-      id: Date.now(),
-      description,
+      description: name,
       amount: Number(amount),
       type,
       category,
-      date: new Date().toISOString().split('T')[0],
+      date: toDateString(new Date()),
     });
 
     setDescription("");
@@ -34,6 +35,9 @@ function TransactionForm({ onAdd }) {
           Description
           <input
             type="text"
+            required
+            pattern=".*\S.*"
+            title="Enter a description, not only spaces."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
@@ -42,6 +46,7 @@ function TransactionForm({ onAdd }) {
           Amount
           <input
             type="number"
+            required
             inputMode="decimal"
             min="0.01"
             step="0.01"

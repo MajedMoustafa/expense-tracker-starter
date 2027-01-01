@@ -42,8 +42,10 @@ function IncomeSplit({ transactions }) {
   const incomeEnd = (income / whole) * 100;
   const [headline, detail] = describe(income, spent);
 
+  // Deleting a category's last transaction removes its block without a mouseleave.
+  const active = spending.some(d => d.category === highlighted) ? highlighted : null;
   const blockClass = (category) =>
-    highlighted && highlighted !== category ? "split-block is-dimmed" : "split-block";
+    active && active !== category ? "split-block is-dimmed" : "split-block";
 
   return (
     <section className="split" aria-label="Where your income goes">

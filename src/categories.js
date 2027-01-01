@@ -1,7 +1,5 @@
-export const categories = ["food", "housing", "utilities", "transport", "entertainment", "salary", "other"];
-
 // Tied to the category, so a color never changes meaning as data changes.
-// The order (matching the list above) keeps neighboring blocks distinguishable
+// The order, which the lists and the bar follow, keeps neighboring blocks distinguishable
 // for color-blind users, and all of them are light enough for dark labels.
 export const categoryColors = {
   food: "#5b9bff",
@@ -12,3 +10,5 @@ export const categoryColors = {
   salary: "#5aa843",
   other: "#a58ff7",
 };
+
+export const categories = Object.keys(categoryColors);

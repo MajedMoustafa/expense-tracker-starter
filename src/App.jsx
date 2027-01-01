@@ -17,11 +17,14 @@ function App() {
   ]);
 
   const handleAdd = (transaction) => {
-    setTransactions([...transactions, transaction]);
+    setTransactions(prev => [
+      ...prev,
+      { ...transaction, id: Math.max(0, ...prev.map(t => t.id)) + 1 },
+    ]);
   };
 
   const handleDelete = (id) => {
-    setTransactions(transactions.filter(t => t.id !== id));
+    setTransactions(prev => prev.filter(t => t.id !== id));
   };
 
   return (
